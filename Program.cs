@@ -1,6 +1,8 @@
 using Gym_Project.Context;
 using Gym_Project.Repositories.Classes;
 using Gym_Project.Repositories.Interfaces;
+using Gym_Project.Services.Classes;
+using Gym_Project.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gym_Project
@@ -14,14 +16,17 @@ namespace Gym_Project
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
-            builder.Services.AddScoped<IPlanRepository, PlanRepository>();
-
-            builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
-
             builder.Services.AddDbContext<GymDbContext>(options =>
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
+            builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+            builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+
+
+            builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
 
             var app = builder.Build();
 
