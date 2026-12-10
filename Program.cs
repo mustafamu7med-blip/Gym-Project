@@ -1,4 +1,5 @@
 using Gym_Project.Context;
+using Gym_Project.Profiles;
 using Gym_Project.Repositories.Classes;
 using Gym_Project.Repositories.Interfaces;
 using Gym_Project.Services.Classes;
@@ -23,10 +24,17 @@ namespace Gym_Project
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<ITrainerRepository, TranierRepository>();
+            builder.Services.AddScoped<ISessionRepository, SessionRepository>();
 
-
+            builder.Services.AddAutoMapper(o =>
+            {
+                o.AddProfile(new MappingProfile());
+            });
+            
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
 
             var app = builder.Build();
 

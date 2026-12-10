@@ -18,5 +18,7 @@ namespace Gym_Project.Repositories.Classes
         {
             return await dbContext.Memberships.AnyAsync(expression, ct);
         }
+
+        
     }
 }

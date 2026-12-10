@@ -1,7 +1,9 @@
 ﻿using Gym_Project.Context;
 using Gym_Project.Entites;
 using Gym_Project.Repositories.Interfaces;
+using Gym_Project.ViewModels.Member;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace Gym_Project.Repositories.Classes
 {
@@ -13,15 +15,51 @@ namespace Gym_Project.Repositories.Classes
         {
             this.dbContext = dbContext;
         }
+
+
         public async Task<IEnumerable<Member>> GetAllAysnc(CancellationToken ct = default)
         {
             return await dbContext.Members.AsNoTracking().ToListAsync(ct);
         }
-
         public async Task<Member?> GetByIdAsync(int id, CancellationToken ct = default)
         {
             return await dbContext.Members.FindAsync(id, ct);
             
+        }
+        public async Task<int> AddAsync(Member entity, CancellationToken ct = default)
+        {
+            dbContext.Members.Add(entity);
+            return await SaveAsync(ct);
+        }
+        public async Task<bool> CheckEmailPhoneAsync(Expression<Func<Member, bool>> exp, CancellationToken ct = default)
+        {
+            return await dbContext.Members.AnyAsync(exp, ct);
+        }
+        public async Task<Member?> GetFirstOrDefault(Expression<Func<Member, bool>> exp, CancellationToken ct = default)
+        {
+            return await dbContext.Members.FirstOrDefaultAsync(exp, ct);
+        }
+        private async Task<int> SaveAsync(CancellationToken ct = default)
+        {
+            try
+            {
+                return await dbContext.SaveChangesAsync(ct);
+            }
+            catch (Exception ex)
+            {
+
+                Console.WriteLine(ex.Message);
+                return 0;
+            }
+        }
+        public async Task<int> UpdateAsync(CancellationToken ct)
+        {
+            return await SaveAsync(ct);
+        }
+        public async Task<int> DeleteAsync(Member member, CancellationToken ct = default)
+        {
+            dbContext.Members.Remove(member);
+            return await SaveAsync(ct);
         }
     }
 }
