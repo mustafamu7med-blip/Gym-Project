@@ -1,4 +1,5 @@
-﻿using Gym_Project.Repositories.Classes;
+﻿using Gym_Project.Entites;
+using Gym_Project.Repositories.Classes;
 using Gym_Project.Repositories.Interfaces;
 using Gym_Project.Services.Interfaces;
 using Gym_Project.ViewModels.Plan;
@@ -7,17 +8,17 @@ namespace Gym_Project.Services.Classes
 {
     public class PlanService : IPlanService
     {
-        private readonly IPlanRepository planRepo;
-        private readonly IMembershipRepository membershipRepo;
+        private readonly IGenericRepository<Plan> planRepo;
+        private readonly IGenericRepository<Membership> membershipRepo;
 
-        public PlanService(IPlanRepository planRepo , IMembershipRepository membershipRepo)
+        public PlanService(IGenericRepository<Plan> planRepo , IGenericRepository<Membership> membershipRepo)
         {
             this.planRepo = planRepo;
             this.membershipRepo = membershipRepo;
         }
         public async Task<IEnumerable<PlanViewModel>> GetAllPlansAsync(CancellationToken ct = default)
         {
-            var plan = await planRepo.GetAllAsync();
+            var plan = await planRepo.GetAllAysnc();
 
             var plansVM = plan.Select(P => new PlanViewModel()
             {
@@ -34,7 +35,7 @@ namespace Gym_Project.Services.Classes
 
         public async Task<EditPlanViewModel?> GetPlanByIdAsync(int id, CancellationToken ct = default)
         {
-            var plan = await planRepo.GetPlanByIdAsync(id, ct);
+            var plan = await planRepo.GetByIdAsync(id, ct);
 
             if (plan is null || !plan.IsActive) return null;
 
@@ -55,7 +56,7 @@ namespace Gym_Project.Services.Classes
         }
         public async Task<bool> UpdatePlanAsync(int id, EditPlanViewModel plan, CancellationToken ct = default)
         {
-            var planDB = await planRepo.GetPlanByIdAsync(id, ct);
+            var planDB = await planRepo.GetByIdAsync(id, ct);
 
             if (planDB is null || !planDB.IsActive) return false;
             var Hasmembership = await membershipRepo.AnyAsync(M => M.PlanId == id && M.EndDate > DateTime.Now);
@@ -74,7 +75,7 @@ namespace Gym_Project.Services.Classes
         }
         public async Task<bool> ToggleActivationAsync(int id, CancellationToken ct = default)
         {
-            var plan = await planRepo.GetPlanByIdAsync(id, ct);
+            var plan = await planRepo.GetByIdAsync(id, ct);
             if (plan is null) return false;
             var Hasmembership = await membershipRepo.AnyAsync(M => M.PlanId == id && M.EndDate > DateTime.Now);
             if (Hasmembership) return false;

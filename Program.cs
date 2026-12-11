@@ -10,13 +10,17 @@ namespace Gym_Project
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+            builder.Services.AddAutoMapper(o =>
+            {
+                o.AddProfile(new MappingProfile());
+            });
             builder.Services.AddDbContext<GymDbContext>(options =>
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -27,16 +31,17 @@ namespace Gym_Project
             builder.Services.AddScoped<ITrainerRepository, TranierRepository>();
             builder.Services.AddScoped<ISessionRepository, SessionRepository>();
 
-            builder.Services.AddAutoMapper(o =>
-            {
-                o.AddProfile(new MappingProfile());
-            });
             
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddScoped<ITrainerService, TrainerService>();
+            builder.Services.AddScoped<IMembershipService, MembershipService>();
+
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
             var app = builder.Build();
+
+            await app.MigrateAndSeeding();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())

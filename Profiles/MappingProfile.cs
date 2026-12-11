@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Gym_Project.Entites;      
 using Gym_Project.ViewModels.Member;
+using Gym_Project.ViewModels.Membership;
 using Gym_Project.ViewModels.Trainer;
 
 namespace Gym_Project.Profiles
@@ -11,6 +12,7 @@ namespace Gym_Project.Profiles
         {
             MemberMapping();
             TrainerMapping();
+            MembershipMapping();
 
         }
         private void MemberMapping()
@@ -43,7 +45,6 @@ namespace Gym_Project.Profiles
 
   
         }
-
         private void TrainerMapping()
         {
             CreateMap<Trainer, TrainerViewModel>()
@@ -78,6 +79,15 @@ namespace Gym_Project.Profiles
 
 
 
+        }
+        private void MembershipMapping() 
+        {
+            CreateMap<Membership, MembershipViewModel>()
+                .ForMember(M => M.MemberName, opt => opt.MapFrom(S => S.Member.Name))
+                .ForMember(P => P.PlanName, opt => opt.MapFrom(S => S.Plan.Name));
+
+            CreateMap<Plan, PlanSelectListViewModel>();
+            CreateMap<Member, MemberSelectListViewModel>();
         }
     }
 }

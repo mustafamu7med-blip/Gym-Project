@@ -6,17 +6,14 @@ using System.Linq.Expressions;
 
 namespace Gym_Project.Repositories.Classes
 {
-    public class SessionRepository : ISessionRepository
+    public class SessionRepository : GenericRepository<Session> , ISessionRepository
     {
         private readonly GymDbContext dbContext;
 
-        public SessionRepository(GymDbContext DbContext)
+        public SessionRepository(GymDbContext dbContext) : base(dbContext)
         {
-            dbContext = DbContext;
+            this.dbContext = dbContext;
         }
-        public async Task<bool> AnyAsync(Expression<Func<Session, bool>> exp, CancellationToken ct = default)
-        {
-            return await dbContext.Sessions.AnyAsync(exp, ct);
-        }
+       
     }
 }

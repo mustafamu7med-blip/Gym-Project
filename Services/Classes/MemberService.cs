@@ -8,11 +8,11 @@ namespace Gym_Project.Services.Classes
 {
     public class MemberService : IMemberService
     {
-        private readonly IMemberRepository memberRepo;
+        private readonly IGenericRepository<Member> memberRepo;
         private readonly IMapper mapper;
-        private readonly IMembershipRepository membershipRepo;
+        private readonly IGenericRepository<Membership> membershipRepo;
 
-        public MemberService(IMemberRepository memberRepo , IMapper mapper , IMembershipRepository membershipRepo)
+        public MemberService(IGenericRepository<Member> memberRepo , IMapper mapper , IGenericRepository<Membership> membershipRepo)
         {
             this.memberRepo = memberRepo;
             this.mapper = mapper;
@@ -52,9 +52,9 @@ namespace Gym_Project.Services.Classes
         }
         public async Task<bool> AddAsync(CreateMemberViewModel createMember, CancellationToken ct = default)
         {
-            if (await memberRepo.CheckEmailPhoneAsync(m => m.Email == createMember.Email))
+            if (await memberRepo.AnyAsync(m => m.Email == createMember.Email))
                 return false;
-            if (await memberRepo.CheckEmailPhoneAsync(m => m.Phone == createMember.Phone))
+            if (await memberRepo.AnyAsync(m => m.Phone == createMember.Phone))
                 return false;
 
             var member = mapper.Map<Member>(createMember);
@@ -75,9 +75,9 @@ namespace Gym_Project.Services.Classes
             var member = await memberRepo.GetFirstOrDefault(m => m.Id == id, ct);
             if(member is null) return false;
 
-            if(await memberRepo.CheckEmailPhoneAsync(m => m.Email == updateMember.Email && m.Id != id))
+            if(await memberRepo.AnyAsync(m => m.Email == updateMember.Email && m.Id != id))
                 return false;
-            if(await memberRepo.CheckEmailPhoneAsync(m => m.Phone == updateMember.Phone && m.Id != id))
+            if(await memberRepo.AnyAsync(m => m.Phone == updateMember.Phone && m.Id != id))
                 return false;
 
             mapper.Map(updateMember, member);

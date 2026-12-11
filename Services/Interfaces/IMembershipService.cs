@@ -1,0 +1,12 @@
+﻿using Gym_Project.ViewModels.Membership;
+
+namespace Gym_Project.Services.Interfaces
+{
+    public interface IMembershipService
+    {
+        Task<IEnumerable<MembershipViewModel>> GetAllMembershipAsync(CancellationToken ct = default);
+        Task<IEnumerable<MemberSelectListViewModel>> GetMembersForDropDownAsync(CancellationToken ct = default);
+        Task<IEnumerable<PlanSelectListViewModel>> GetPlansForDropDownAsync(CancellationToken ct = default);
+        Task<bool> CreateMembershipAsync(CreateMembershipViewModel createMembership, CancellationToken ct = default);
+    }
+}

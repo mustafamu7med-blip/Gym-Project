@@ -8,11 +8,11 @@ namespace Gym_Project.Services.Classes
 {
     public class TrainerService : ITrainerService
     {
-        private readonly ITrainerRepository trainerRepo;
+        private readonly IGenericRepository<Trainer> trainerRepo;
         private readonly IMapper mapper;
-        private readonly ISessionRepository sessionRepo;
+        private readonly IGenericRepository<Session> sessionRepo;
 
-        public TrainerService(ITrainerRepository trainerRepo , IMapper mapper , ISessionRepository sessionRepo )
+        public TrainerService(IGenericRepository<Trainer> trainerRepo , IMapper mapper , IGenericRepository<Session> sessionRepo )
         {
             this.trainerRepo = trainerRepo;
             this.mapper = mapper;
@@ -21,9 +21,9 @@ namespace Gym_Project.Services.Classes
 
         public async Task<bool> AddAsync(CreateTrainerViewModel createTrainer, CancellationToken ct = default)
         {
-            if (await trainerRepo.CheckEmailAndPhoneAsync(E => E.Email == createTrainer.Email))
+            if (await trainerRepo.AnyAsync(E => E.Email == createTrainer.Email))
                 return false;
-            if (await trainerRepo.CheckEmailAndPhoneAsync(E => E.Phone == createTrainer.Phone))
+            if (await trainerRepo.AnyAsync(E => E.Phone == createTrainer.Phone))
                 return false;
             var trainer = mapper.Map<Trainer>(createTrainer);
 
@@ -44,7 +44,7 @@ namespace Gym_Project.Services.Classes
 
         public async Task<IEnumerable<TrainerViewModel>> GetAllTrainerAsync(CancellationToken ct = default)
         {
-            var trainers = await trainerRepo.GetTrainerAsync(ct);
+            var trainers = await trainerRepo.GetAllAysnc(ct);
 
             var trainerVM = mapper.Map<IEnumerable<TrainerViewModel>>(trainers);
             return trainerVM;
@@ -76,9 +76,9 @@ namespace Gym_Project.Services.Classes
             if (trainer is null)
                 return false;
 
-            if (await trainerRepo.CheckEmailAndPhoneAsync(E => E.Email == trainerToUpdate.Email && E.Id != id))
+            if (await trainerRepo.AnyAsync(E => E.Email == trainerToUpdate.Email && E.Id != id))
                 return false;
-            if (await trainerRepo.CheckEmailAndPhoneAsync(E => E.Phone == trainerToUpdate.Phone && E.Id != id))
+            if (await trainerRepo.AnyAsync(E => E.Phone == trainerToUpdate.Phone && E.Id != id))
                 return false;
 
             mapper.Map(trainerToUpdate, trainer);
