@@ -22,6 +22,23 @@ namespace Gym_Project.Services.Classes
             this.planRepo = planRepo;
         }
 
+        public async Task<bool> CancelMembershipAsync(int membershipId, CancellationToken ct = default)
+        {
+            var membership = await memberShipRepo.GetFirstOrDefault(M => M.Id == membershipId && M.EndDate > DateTime.Now, ct);
+
+            if (membership is null) return false;
+            
+            if(membership.StartDate > DateTime.Now)
+            {
+                return await memberShipRepo.DeleteAsync(membership, ct) > 0;
+            }
+            else
+            {
+                membership.EndDate = DateTime.Now;
+                membership.UpdatedAt = DateTime.Now;
+                return await memberShipRepo.UpdateAsync(ct) > 0;
+            }
+        }
         public async Task<bool> CreateMembershipAsync(CreateMembershipViewModel createMembership, CancellationToken ct = default)
         {
             if (!await memberRepo.AnyAsync(M => M.Id == createMembership.MemberId, ct)) return false;
@@ -47,7 +64,6 @@ namespace Gym_Project.Services.Classes
 
             return await memberShipRepo.AddAsync(membership, ct) > 0;
         }
-
         public async Task<IEnumerable<MembershipViewModel>> GetAllMembershipAsync(CancellationToken ct = default)
         {
             var memberships = await memberShipRepo.GetAllMembershipsWithMemberAndPlansAsync(exp: null, ct: ct);
@@ -56,13 +72,11 @@ namespace Gym_Project.Services.Classes
 
             return membershipVM;
         }
-
         public async Task<IEnumerable<MemberSelectListViewModel>> GetMembersForDropDownAsync(CancellationToken ct = default)
         {
             var member = await memberRepo.GetAllAysnc(ct);
             return mapper.Map<IEnumerable<MemberSelectListViewModel>>(member); 
         }
-
         public async Task<IEnumerable<PlanSelectListViewModel>> GetPlansForDropDownAsync(CancellationToken ct = default)
         {
             var plan = await planRepo.GetAllAsync(P => P.IsActive == true, ct);

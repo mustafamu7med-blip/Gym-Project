@@ -5,6 +5,8 @@ namespace Gym_Project.ViewModels.Member
 {
     public class CreateMemberViewModel
     {
+        [Required(ErrorMessage = "Profile Picture Is Required")]
+        public IFormFile PhotoFile { get; set; }
 
         [Required(ErrorMessage = "Name is required")]
         [StringLength(50, MinimumLength = 2, ErrorMessage = "Name must be between 2 and 50 characters")]

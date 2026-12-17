@@ -2,6 +2,7 @@
 using Gym_Project.Entites;      
 using Gym_Project.ViewModels.Member;
 using Gym_Project.ViewModels.Membership;
+using Gym_Project.ViewModels.Session;
 using Gym_Project.ViewModels.Trainer;
 
 namespace Gym_Project.Profiles
@@ -12,6 +13,7 @@ namespace Gym_Project.Profiles
         {
             MemberMapping();
             TrainerMapping();
+            SessionMapping();
             MembershipMapping();
 
         }
@@ -88,6 +90,16 @@ namespace Gym_Project.Profiles
 
             CreateMap<Plan, PlanSelectListViewModel>();
             CreateMap<Member, MemberSelectListViewModel>();
+        }
+        private void SessionMapping()
+        {
+            CreateMap<Session, SessionViewModel>()
+                .ForMember(S => S.TrainerName, opt => opt.MapFrom(S => S.Trainer.Name));
+
+            CreateMap<CreateSessionViewModel, Session>();
+            CreateMap<Trainer, TrainerSelectViewModel>();
+            CreateMap<Session, UpdateSessionViewModel>();
+            CreateMap<UpdateSessionViewModel, Session>();
         }
     }
 }

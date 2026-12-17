@@ -14,6 +14,21 @@ namespace Gym_Project.Repositories.Classes
         {
             this.dbContext = dbContext;
         }
-       
+
+        public async Task<IEnumerable<Session>> GetAllTrainerAsync(Expression<Func<Session, bool>>? exp, CancellationToken ct = default)
+        {
+            var sessions = dbContext.Sessions.Include(session => session.Trainer).AsNoTracking();
+            return exp is null
+                ? await sessions.ToListAsync(ct)
+                : await sessions.Where(exp).ToListAsync(ct);
+        }
+
+        public async Task<Session?> GetSessionWithTrainerByIdAsync(int id, CancellationToken ct = default)
+        {
+            return await dbContext.Sessions
+                .Include(session => session.Trainer)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(session => session.Id == id, ct);
+        }
     }
 }

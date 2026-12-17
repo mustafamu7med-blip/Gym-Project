@@ -11,10 +11,7 @@ namespace Gym_Project
             using var scope = app.Services.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<GymDbContext>();
 
-            if((await dbContext.Database.GetAppliedMigrationsAsync()).Any())
-            {
-                await dbContext.Database.MigrateAsync();
-            }
+            await dbContext.Database.MigrateAsync();
 
             var folderPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "Files");
             await GymDbSeeding.SeedAsync(dbContext, folderPath);
