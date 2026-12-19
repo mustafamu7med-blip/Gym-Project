@@ -1,5 +1,6 @@
 ﻿using Gym_Project.Services.Interfaces;
 using Gym_Project.ViewModels.Member;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Gym_Project.Controllers
@@ -16,7 +17,7 @@ namespace Gym_Project.Controllers
         }
 
         #region GetAllMember
-
+        [AllowAnonymous]
         public async Task<IActionResult> Index(CancellationToken ct = default)
         {
             var Result = await memberService.GetAllMemberAsync(ct);
@@ -25,7 +26,7 @@ namespace Gym_Project.Controllers
         #endregion
 
         #region Get Member Details
-
+        [Authorize]
         public async Task<IActionResult> Details(int id, CancellationToken ct = default)
         {
             var result = await memberService.GetMemberDetailsAsync(id, ct);
@@ -41,6 +42,7 @@ namespace Gym_Project.Controllers
         #endregion
 
         #region Create Member
+        [Authorize(Roles = "SuperAdmin")]
         public async Task<IActionResult> Create(CreateMemberViewModel newMember, CancellationToken ct = default)
         {
             if (!ModelState.IsValid) return View(newMember);

@@ -1,9 +1,11 @@
 using Gym_Project.Context;
+using Gym_Project.Entites.Identity;
 using Gym_Project.Profiles;
 using Gym_Project.Repositories.Classes;
 using Gym_Project.Repositories.Interfaces;
 using Gym_Project.Services.Classes;
 using Gym_Project.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gym_Project
@@ -25,6 +27,15 @@ namespace Gym_Project
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
+
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(config =>
+            {
+                config.User.RequireUniqueEmail = true;
+                config.Password.RequiredLength = 6;
+                config.Lockout.MaxFailedAccessAttempts = 5;
+
+            }).AddEntityFrameworkStores<GymDbContext>().AddDefaultTokenProviders();
+
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
@@ -39,6 +50,7 @@ namespace Gym_Project
             builder.Services.AddScoped<IAttachmentService, AttachmentService>();
             builder.Services.AddScoped<ISessionService, SessionService>();
             builder.Services.AddScoped<IAnalyticalService, AnalyticalService>();
+            builder.Services.AddScoped<IEmailService, EmailService>();
 
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
@@ -57,6 +69,7 @@ namespace Gym_Project
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();
