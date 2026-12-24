@@ -20,7 +20,7 @@ namespace Gym_Project.Services.Classes
             using var smtp = new SmtpClient();
 
             await smtp.ConnectAsync("smtp.gmail.com", 587, MailKit.Security.SecureSocketOptions.StartTls);
-            await smtp.AuthenticateAsync("mustafamu7med@gmail.com", "dsilwwplrhdsdcln");
+            await smtp.AuthenticateAsync("mustafamu7med@gmail.com", "dsilwwplrhdsdclnsmm");
             await smtp.SendAsync(mail);
             await smtp.DisconnectAsync(true);
 
